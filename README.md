@@ -141,7 +141,7 @@ This starts:
 
 | Service | Container | Port |
 |---|---|---|
-| Spring Boot app | `supplier_app` | `8080` |
+| Spring Boot app | `supplier_app` | `8081` |
 | PostgreSQL | `supplier_postgres` | `5432` |
 | Kafka | `supplier_kafka` | `9092` |
 | Zookeeper | `supplier_zookeeper` | internal only |
