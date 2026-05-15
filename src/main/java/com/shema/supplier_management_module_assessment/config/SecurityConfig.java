@@ -2,6 +2,7 @@ package com.shema.supplier_management_module_assessment.config;
 
 import com.shema.supplier_management_module_assessment.repository.UserRepository;
 import com.shema.supplier_management_module_assessment.security.JwtFilter;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -45,8 +46,20 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((req, res, e) ->
-                                res.sendError(HttpServletResponse.SC_UNAUTHORIZED, e.getMessage()))
+                        .authenticationEntryPoint((req, res, e) -> {
+                            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            res.setContentType("application/json");
+                            res.getWriter().write(new ObjectMapper().writeValueAsString(
+                                    java.util.Map.of("success", false, "message", "Authentication required: please log in to access this resource")
+                            ));
+                        })
+                        .accessDeniedHandler((req, res, e) -> {
+                            res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            res.setContentType("application/json");
+                            res.getWriter().write(new ObjectMapper().writeValueAsString(
+                                    java.util.Map.of("success", false, "message", "Access denied: you do not have permission to perform this action")
+                            ));
+                        })
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
